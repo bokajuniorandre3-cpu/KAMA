@@ -1,49 +1,435 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KAMA | Artiste</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@300;500&display=swap" rel="stylesheet"> 
-    <link rel="stylesheet" href="Style.css">
-    
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="KAMA — Artiste indépendant, chanteur, rappeur et producteur. Entrez dans l'univers BLACK KAMA CELIUM.">
+  <meta property="og:title" content="KAMA // OFFICIAL SYSTEM">
+  <meta property="og:description" content="Plus qu'un album. Un univers. Entrez dans le CELIUM.">
+  <title>KAMA // OFFICIAL SYSTEM</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    #introScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at center, rgba(35,35,35,.48), rgba(5,5,5,.98) 68%), #050505;
+      text-align: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .8s ease, visibility .8s ease;
+    }
+    #introScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-content { width: min(100%, 720px); }
+    .intro-kicker {
+      color: #aaa;
+      font: 600 11px/1.5 'Orbitron', sans-serif;
+      letter-spacing: .35em;
+    }
+    #introTitle {
+      margin: 24px 0 14px;
+      color: #f5f5f5;
+      font: 700 clamp(30px, 7vw, 68px)/1.15 'Orbitron', sans-serif;
+      letter-spacing: .08em;
+    }
+    .intro-description {
+      margin: 0 0 36px;
+      color: #888;
+      font: 500 13px 'Rajdhani', sans-serif;
+      letter-spacing: .28em;
+    }
+    #enterButton {
+      min-height: 52px;
+      padding: 0 26px;
+      border: 1px solid rgba(255,255,255,.72);
+      background: transparent;
+      color: #fff;
+      font: 600 11px 'Orbitron', sans-serif;
+      letter-spacing: .12em;
+      cursor: pointer;
+      transition: .25s;
+    }
+    #enterButton:hover,
+    #enterButton:focus-visible {
+      background: #fff;
+      color: #080808;
+      outline: none;
+    }
+    #enterButton span { margin-left: 12px; }
+    .intro-hint {
+      display: block;
+      margin-top: 18px;
+      color: #666;
+      font: 10px 'Orbitron', sans-serif;
+      letter-spacing: .16em;
+    }
+    .audio-error {
+      position: fixed;
+      right: 20px;
+      bottom: 72px;
+      z-index: 10001;
+      max-width: 280px;
+      margin: 0;
+      color: #ff8179;
+      font: 13px 'Rajdhani', sans-serif;
+      text-align: right;
+    }
+    #musicToggle {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 10001;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 42px;
+      padding: 0 15px;
+      border: 1px solid rgba(255,255,255,.28);
+      background: rgba(5,5,5,.88);
+      color: #eee;
+      font: 600 10px 'Orbitron', sans-serif;
+      letter-spacing: .12em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .music-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #777;
+    }
+    #musicToggle.is-playing .music-indicator {
+      background: #e9e9e9;
+      box-shadow: 0 0 9px rgba(255,255,255,.65);
+    }
+    @media (max-width: 480px) {
+      #musicToggle { right: 12px; bottom: 12px; }
+      .audio-error { right: 12px; bottom: 64px; }
+      .intro-kicker { letter-spacing: .2em; }
+    }
+    /* FLUIDITÉ */
+    html { scroll-behavior: smooth; }
+    #introScreen .intro-content { transition: transform .9s cubic-bezier(.22,1,.36,1); }
+    #introScreen.hidden .intro-content { transform: scale(1.06); }
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .primary-button, .platform-card {
+      transition: transform .35s cubic-bezier(.22,1,.36,1), filter .35s ease,
+                  border-color .35s ease, background-color .35s ease;
+    }
+    .primary-button:hover, .platform-card:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.12);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      #introScreen, #enterButton, #introScreen .intro-content,
+      .reveal, .primary-button, .platform-card { transition: none; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
 </head>
+
 <body>
+  <!-- MUSIQUE D'ACCUEIL -->
+  <audio id="kamaMusic" loop preload="auto">
+    <source id="kamaSource" src="assets/music/noiceur%20dorer.wav" type="audio/wav">
+    Votre navigateur ne prend pas en charge la lecture audio.
+  </audio>
 
-<header>
-    <h1>KAMA</h1>
-    <div class="tagline">ART • MUSIQUE • UNIVERS</div>
-</header>
+  <!-- ÉCRAN D'ENTRÉE -->
+  <div id="introScreen" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-content">
+      <p class="intro-kicker">K.A.M.A // SYSTEM ONLINE</p>
+      <h1 id="introTitle">ENTER THE CELIUM</h1>
+      <p class="intro-description">MUSIC IS ANOTHER DIMENSION</p>
+      <button id="enterButton" type="button">
+        ENTRER DANS L'UNIVERS <span>↗</span>
+      </button>
+      <small class="intro-hint">ACTIVER L'EXPÉRIENCE AUDIO</small>
+    </div>
+  </div>
 
-<section>
-    <div class="about">
+  <!-- CONTRÔLE MUSIQUE -->
+  <p id="audioError" class="audio-error" aria-live="polite"></p>
+  <button id="musicToggle" type="button" aria-label="Activer la musique" aria-pressed="false">
+    <span class="music-indicator"></span>
+    <span id="musicToggleLabel">MUSIC OFF</span>
+  </button>
+
+  <div class="background-shade"></div>
+  <div class="scanlines"></div>
+
+  <header class="topbar wrap">
+    <a class="brand" href="#home" aria-label="KAMA accueil">K<span>.</span>A.M.A</a>
+    <div class="system-status">
+      <span class="status-dot"></span>
+      KAMA SYSTEM // ONLINE
+    </div>
+    <span class="version">SYSTEM V.2026</span>
+  </header>
+
+  <main class="wrap" id="home">
+    <section class="hero">
+      <p class="eyebrow">
+        INDEPENDENT ARTIST
+        <i>//</i>
+        SINGER · RAPPER · PRODUCER
+      </p>
+      <h1>KAMA</h1>
+      <p class="hero-line">MUSIC IS ANOTHER DIMENSION<span>_</span></p>
+      <div class="equalizer">
+        <b></b><b></b><b></b><b></b><b></b>
+        <b></b><b></b><b></b><b></b>
+      </div>
+      <div class="hero-meta">
+        <span>ARTIST: KAMA</span>
+        <span>STATUS: INDEPENDENT</span>
+        <span>ORIGIN: CÔTE D’IVOIRE</span>
+      </div>
+    </section>
+
+    <section class="bio panel">
+      <div class="section-label"><span>01</span> ARTIST PROFILE</div>
+      <div class="bio-grid">
+        <h2>AU-DELÀ<br>DU SON<span>.</span></h2>
         <p>
-            Bienvenue dans l'univers de <strong>Kama</strong>.
-            <br><br>
-            Cet espace est une extension artistique : musique, émotions, vision.
-            <br>
-            Ici, chaque son, chaque image, chaque mot a un sens.
+          KAMA est un artiste indépendant qui explore les frontières
+          entre rap, chant et production musicale.
+          La musique est pour lui un moyen de se découvrir,
+          de traduire les émotions et de donner forme à un univers intérieur.
+          À travers ses morceaux, il navigue entre identité, solitude,
+          amour, spiritualité, ambition et conscience.
+          Chaque projet est une nouvelle porte vers une autre dimension.
         </p>
-    </div>
+      </div>
+    </section>
 
-    <div class="links">
-        <div class="link-card">
-            <a href="https://www.youtube.com/@Kama777-nd" target="_blank">YOUTUBE</a>
+    <section class="featured-project">
+      <div class="section-label"><span>02</span> FEATURED PROJECT // BLACK KAMA CELIUM</div>
+      <div class="project-layout panel">
+        <div class="cover-frame">
+          <img loading="lazy" decoding="async" src="assets/images/black%20kama%20celium.png" alt="Pochette de BLACK KAMA CELIUM">
+          <span class="cover-tag">KAMA // RELEASE</span>
         </div>
+        <div class="project-info">
+          <p class="eyebrow red">PROJECT STATUS: AVAILABLE</p>
+          <h2>BLACK KAMA<br><em>CELIUM</em></h2>
+          <p class="project-copy">
+            Plus qu'un album. Un univers.
+            Une exploration de la conscience, de l'identité
+            et des émotions.
+            Entrez dans le CELIUM.
+          </p>
 
-        <div class="link-card">
-            <a href="https://www.instagram.com/k.a.m.a_777_officiel/?__pwa=1" target="_blank">INSTAGRAM</a>
+          <div class="stream-card">
+            <div class="stream-heading">
+              <span>STREAMS</span>
+              <span class="live-label">● LIVE IMPACT</span>
+            </div>
+            <strong>+3 000</strong>
+            <span class="stream-caption">écoutes cumulées — chiffre communiqué par l’artiste</span>
+            <svg class="growth-chart" viewBox="0 0 420 105" role="img" aria-label="Courbe illustrative ascendante de progression">
+              <defs>
+                <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ff5148" stop-opacity=".34"/>
+                  <stop offset="100%" stop-color="#ff5148" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 91 C42 88 48 79 82 81 S129 68 157 72 S204 54 234 59 S279 39 310 44 S360 19 420 8 L420 105 L0 105 Z" fill="url(#area)"/>
+              <path d="M0 91 C42 88 48 79 82 81 S129 68 157 72 S204 54 234 59 S279 39 310 44 S360 19 420 8" fill="none" stroke="#ff655b" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="420" cy="8" r="4" fill="#fff0e7"/>
+            </svg>
+            <div class="chart-note">COURBE DE PROGRESSION ILLUSTRATIVE</div>
+          </div>
+
+          <a class="primary-button soundcloud-button" href="https://soundcloud.com/user-145880143-330647047/sets/black-kama-celium?si=9a1279e542c2469bbe0c47d2a25f9a20" target="_blank" rel="noopener noreferrer">
+            <span class="button-icon">▶</span>
+            ÉCOUTER SUR SOUNDCLOUD
+            <span class="button-arrow">↗</span>
+          </a>
+          <p class="availability">BLACK KAMA CELIUM — DISPONIBLE</p>
         </div>
+      </div>
+    </section>
 
-        <div class="link-card">
-            <a href="https://on.soundcloud.com/V4L28lfgBxlQ8mCnvg" target="_blank">SOUNDCLOUD</a>
+    <section class="featured-project">
+      <div class="section-label"><span>03</span> NEW RELEASE // WHITE EDITION</div>
+      <div class="project-layout panel">
+        <div class="cover-frame">
+          <img loading="lazy" decoding="async" src="assets/images/black%20kama%202.png" alt="Pochette de BLACK KAMA CELIUM WHITE EDITION">
+          <span class="cover-tag">KAMA // WHITE EDITION</span>
         </div>
-    </div>
-</section>
+        <div class="project-info">
+          <p class="eyebrow">PROJECT STATUS: AVAILABLE</p>
+          <h2>BLACK KAMA<br><em>CELIUM</em><br>WHITE EDITION</h2>
+          <p class="project-copy">
+            Une nouvelle édition de l'univers CELIUM.
+            Une autre vision, une autre expérience,
+            une nouvelle dimension.
+            Découvrez WHITE EDITION.
+          </p>
+          <a class="primary-button" href="https://open.spotify.com/intl-fr/album/3sf4MidtS9juD8h6VqyWiY?si=zF6GDVKHTJubotjXOeQxBQ" target="_blank" rel="noopener noreferrer">
+            <span class="button-icon">▶</span>
+            ÉCOUTER SUR SPOTIFY
+            <span class="button-arrow">↗</span>
+          </a>
+          <p class="availability">BLACK KAMA CELIUM WHITE EDITION — DISPONIBLE</p>
+        </div>
+      </div>
+    </section>
 
-<footer>
-    © 2026 — KAMA. Tous droits réservés.
-</footer>
+    <section class="platforms panel">
+      <div class="section-label"><span>04</span> OTHER ACCESS POINTS</div>
+      <h2 class="section-title">AUTRES PLATEFORMES<span>.</span></h2>
+      <div class="platform-grid">
+        <a class="platform-card spotify" href="https://open.spotify.com/intl-fr/artist/3gBpyqsEd8yHyOt1A4dxXD?si=xq2q7CGwTWGH7e0psKroxg" target="_blank" rel="noopener noreferrer">
+          <span>01 / STREAMING</span><strong>SPOTIFY</strong><b>↗</b>
+        </a>
+        <a class="platform-card apple" href="https://music.apple.com/ci/artist/kama/306277122" target="_blank" rel="noopener noreferrer">
+          <span>02 / STREAMING</span><strong>APPLE MUSIC</strong><b>↗</b>
+        </a>
+        <a class="platform-card soundcloud" href="https://soundcloud.com/user-145880143-330647047" target="_blank" rel="noopener noreferrer">
+          <span>03 / AUDIO</span><strong>SOUNDCLOUD</strong><b>↗</b>
+        </a>
+        <a class="platform-card instagram" href="https://www.instagram.com/k.a.m.a_777_officiel/" target="_blank" rel="noopener noreferrer">
+          <span>04 / SOCIAL</span><strong>INSTAGRAM</strong><b>↗</b>
+        </a>
+        <a class="platform-card tiktok" href="https://www.tiktok.com/@k.a.m.a707" target="_blank" rel="noopener noreferrer">
+          <span>05 / SOCIAL</span><strong>TIKTOK</strong><b>↗</b>
+        </a>
+      </div>
+    </section>
 
+    <footer>
+      <div class="footer-mark">KAMA<span>_</span></div>
+      <p>AN INDEPENDENT UNIVERSE // NO LIMITS</p>
+      <small>© 2026 KAMA — TOUS DROITS RÉSERVÉS</small>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const music = document.getElementById("kamaMusic");
+      const source = document.getElementById("kamaSource");
+      const intro = document.getElementById("introScreen");
+      const enterButton = document.getElementById("enterButton");
+      const musicToggle = document.getElementById("musicToggle");
+      const toggleLabel = document.getElementById("musicToggleLabel");
+      const audioError = document.getElementById("audioError");
+
+      const targetVolume = 0.35;
+      let fadeFrame;
+
+      // Le son monte progressivement en 2 secondes
+      function fadeIn() {
+        cancelAnimationFrame(fadeFrame);
+        const start = performance.now();
+        music.volume = 0;
+        const step = (now) => {
+          const progress = Math.min(Math.max((now - start) / 2000, 0), 1);
+          music.volume = targetVolume * progress;
+          if (progress < 1 && !music.paused) fadeFrame = requestAnimationFrame(step);
+        };
+        fadeFrame = requestAnimationFrame(step);
+      }
+
+      // Les sections apparaissent en douceur au défilement
+      function revealSections() {
+        if (!("IntersectionObserver" in window)) return;
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.08 });
+        document.querySelectorAll("main > section, footer").forEach((element) => {
+          element.classList.add("reveal");
+          observer.observe(element);
+        });
+      }
+
+      function updateMusicControl() {
+        const active = !music.paused;
+        const loading = active && music.readyState < 3;
+        toggleLabel.textContent = loading ? "CHARGEMENT..." : active ? "MUSIC ON" : "MUSIC OFF";
+        musicToggle.classList.toggle("is-playing", active && !loading);
+        musicToggle.setAttribute("aria-pressed", String(active));
+        musicToggle.setAttribute(
+          "aria-label",
+          active ? "Mettre la musique en pause" : "Activer la musique"
+        );
+      }
+
+      function showMissingFile() {
+        music.pause();
+        audioError.textContent = "Fichier audio introuvable ou illisible : " + source.getAttribute("src");
+        updateMusicControl();
+      }
+
+      function startMusic() {
+        // La page s'ouvre tout de suite, même si le son n'est pas prêt
+        intro.classList.add("hidden");
+        audioError.textContent = "";
+
+        // 3 = aucune source lisible
+        if (music.networkState === 3) {
+          showMissingFile();
+          return;
+        }
+
+        music.play().catch((error) => {
+          if (error.name === "AbortError") return; // pause pendant le chargement
+          audioError.textContent = "Lecture impossible. Appuie sur le bouton MUSIC pour réessayer.";
+          console.error("KAMA audio playback error:", error);
+          updateMusicControl();
+        });
+        updateMusicControl();
+      }
+
+      let revealed = false;
+      enterButton.addEventListener("click", () => {
+        startMusic();
+        if (!revealed) {
+          revealed = true;
+          revealSections();
+        }
+      });
+      music.addEventListener("playing", fadeIn);
+
+      musicToggle.addEventListener("click", () => {
+        if (music.paused) {
+          startMusic();
+        } else {
+          music.pause();
+        }
+      });
+
+      ["play", "playing", "pause", "waiting"].forEach((name) => {
+        music.addEventListener(name, updateMusicControl);
+      });
+      source.addEventListener("error", showMissingFile);
+      updateMusicControl();
+    })();
+  </script>
 </body>
 </html>
